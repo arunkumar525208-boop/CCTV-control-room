@@ -1,0 +1,27 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CCTV Report Manager</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f2f4f7;margin:0;padding:14px;color:#172033}h2{margin:4px 0 14px;color:#12345a} .card{background:white;padding:14px;border-radius:12px;margin:10px 0;box-shadow:0 2px 8px #0001}label{display:block;margin:10px 0 5px;font-weight:600}input,select,textarea{box-sizing:border-box;width:100%;padding:11px;border:1px solid #ccd3dd;border-radius:8px;font-size:16px}button{padding:12px 14px;border:0;border-radius:8px;background:#145ca8;color:white;font-size:16px;margin:6px 4px 4px 0}button.secondary{background:#536273}.report{border-top:1px solid #ddd;padding:10px 0;white-space:pre-wrap}
+</style></head><body>
+<h2>📹 CCTV Control Room Manager</h2>
+<div class="card"><b>Total Cameras: 49</b>
+<label>Shift</label><select id="shift"><option>A Shift</option><option>B Shift</option><option>C Shift</option></select>
+<label>Online Cameras (0–49)</label><input id="online" type="number" min="0" max="49" value="49" oninput="calc()">
+<label>Offline Cameras (Auto)</label><input id="offline" readonly value="0">
+<label>New Area PTZ Camera</label><select id="ptz"><option>Online</option><option>Offline</option></select>
+<label>All Pole Lights</label><select id="lights"><option>ON - All Normal</option><option>OFF</option><option>Some Light Issue</option></select>
+<label>Shift Officer</label><input id="officer" placeholder="Officer name">
+<label>Overall Report</label><select id="overall"><option>All Report Normal</option><option>Issue Found</option></select>
+<label>Remarks</label><textarea id="remarks" rows="3" placeholder="Additional details"></textarea>
+<label>Photo (optional)</label><input id="photo" type="file" accept="image/*" capture="environment">
+<button onclick="save()">Save Report</button><button class="secondary" onclick="shareCurrent()">Share Report</button>
+</div><div class="card"><h3>Saved Reports</h3><div id="history"></div><button class="secondary" onclick="clearAll()">Clear All Reports</button></div>
+<script>
+let current='';
+function calc(){let n=Math.max(0,Math.min(49,Number(document.getElementById('online').value)||0));document.getElementById('offline').value=49-n}
+function makeText(){calc();let d=new Date();return `JAI HIND SIR\nCCTV ${shift.value} REPORT\nDate/Time: ${d.toLocaleString()}\nTotal Cameras: 49\nOnline: ${online.value}\nOffline: ${offline.value}\nNew Area PTZ: ${ptz.value}\nPole Lights: ${lights.value}\nShift Officer: ${officer.value||'Not entered'}\nStatus: ${overall.value}\nRemarks: ${remarks.value||'Nil'}`}
+function save(){current=makeText();let arr=JSON.parse(localStorage.getItem('reports')||'[]');arr.unshift(current);localStorage.setItem('reports',JSON.stringify(arr));render();alert('Report saved on this phone.')}
+function shareCurrent(){current=current||makeText();if(window.AndroidShare)AndroidShare.shareText(current);else if(navigator.share)navigator.share({text:current});else alert(current)}
+function render(){let arr=JSON.parse(localStorage.getItem('reports')||'[]');history.innerHTML=arr.length?arr.map((x,i)=>`<div class="report"><b>Report ${arr.length-i}</b><br>${x.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join(''):'No saved reports yet.'}
+function clearAll(){if(confirm('Delete all saved reports?')){localStorage.removeItem('reports');render()}}
+calc();render();
+</script></body></html>
